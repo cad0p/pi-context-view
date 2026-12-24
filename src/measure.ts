@@ -9,9 +9,11 @@
  * in active-tool order, so tool lines are annotated with their tools. System
  * Prompt counts all of its text, extension lines included.
  */
+import { splitCodemodeSection } from "./codemode-tools.ts";
 import {
 	AGGREGATE_SOURCE,
 	BUILT_IN_TOOLS_LABEL,
+	CODEMODE_TOOLS_LABEL,
 	type ExtensionProvenance,
 	extensionSource,
 	type InjectedReference,
@@ -95,6 +97,18 @@ export interface PromptOptionsSlice {
 	customPrompt?: string;
 	/** Custom section bodies, including overrides of Pi's named sections. */
 	sections?: Record<string, string>;
+	/**
+	 * Tools only scripts call. Given, the codemode section is split into the
+	 * ones it declares, by source, and the section keeps the rest; otherwise
+	 * it stays one System Prompt part.
+	 */
+	scriptTools?: readonly ScriptToolSlice[];
+}
+
+/** One tool of the codemode section, or of a namespace it names. */
+export interface ScriptToolSlice extends Pick<ToolSlice, "name" | "description" | "parametersJson" | "source" | "sourcePath"> {
+	/** Namespace the section names it under. */
+	namespace?: string;
 }
 
 /** One active tool as it contributes to the initial context. */
@@ -248,6 +262,14 @@ function analyzePromptSections(
 		const change = changes.sections?.get(section.name);
 		if (measureGeneratedSection(section.name, body, options, items, change))
 			continue;
+		const codemode = section.name === "codemode" && change === undefined
+			? measureCodemodeSection(body, options.scriptTools ?? [], additions.sources ?? [])
+			: undefined;
+		if (codemode !== undefined) {
+			items.push(codemode.tools);
+			appendPromptPart(parts, sectionPart(section.name), codemode.rest);
+			continue;
+		}
 		parts.push({
 			...measureSectionPart(prompt, section, lines.rendered,
 				blocks.find((candidate) => candidate.start === section.body.start)?.moved),
@@ -352,6 +374,56 @@ function measureGeneratedSection(
 	}
 
 	return false;
+}
+
+/**
+ * The codemode section's tools as one aggregate of sources, each with the
+ * tools it declares and the namespaces it names, and the section's other text.
+ */
+function measureCodemodeSection(
+	body: string,
+	tools: readonly ScriptToolSlice[],
+	roster: readonly ExtensionProvenance[],
+): { readonly tools: InjectionItem; readonly rest: string } | undefined {
+	const split = splitCodemodeSection(body, tools.map((tool) => ({
+		name: tool.name, description: tool.description, parametersJson: tool.parametersJson,
+		namespace: tool.namespace, source: toolSource(tool, roster),
+	})));
+	if (split === undefined)
+		return undefined;
+
+	const groups = split.groups.map(({ source, tools: declared, namespaces }) => {
+		const children = [
+			...declared.map((tool) => createScriptToolItem(`codemode:${source.id}:${tool.name}`, source, tool.name, [
+				{ label: "Description", text: tool.text.slice(0, tool.declarationStart) },
+				{ label: "Declaration", text: tool.text.slice(tool.declarationStart) },
+			])),
+			...namespaces.map((namespace) => ({
+				...createItem(`codemode:namespace:${namespace.name}`, "codemode-tools", source, namespace.name, namespace.text),
+				...(namespace.onDemand.length === 0 ? {} : {
+					children: namespace.onDemand.map((tool) => ({
+						...createItem(`codemode:${source.id}:${tool.name}`, "codemode-tools", source, tool.name,
+							`${tool.description ?? ""}\n${tool.parametersJson ?? ""}`.trim()),
+						chars: 0, tokens: 0, onDemand: true,
+					})),
+				}),
+			})),
+		].sort((a, b) => b.tokens - a.tokens);
+
+		return createAggregateItem(`codemode:${source.id}`, "codemode-tools", source, source.label, children);
+	}).sort((a, b) => b.tokens - a.tokens);
+	const count = split.groups.reduce((sum, group) => sum + group.tools.length, 0);
+
+	return {
+		tools: createAggregateItem("codemode-tools", "codemode-tools", PI_SOURCE,
+			`${CODEMODE_TOOLS_LABEL} (${count})`, groups),
+		rest: split.rest,
+	};
+}
+
+/** Build a codemode tool whose raw text is exactly the concatenation of its non-empty sections. */
+function createScriptToolItem(id: string, source: InjectionSource, label: string, sections: SectionDraft[]): InjectionItem {
+	return { ...createToolItem(id, source, label, sections.filter(({ text }) => text !== "")), kind: "codemode-tools" };
 }
 
 /** Decode the five XML entities Pi escapes when rendering skill metadata. */
@@ -495,7 +567,7 @@ function createDeletedToolItem(tool: ToolSlice, source: InjectionSource): Inject
  * Owner of a tool: pi for a built-in, `unattributed` for an unregistered
  * tool, otherwise its extension labelled against the roster.
  */
-function toolSource(tool: ToolSlice, roster: readonly ExtensionProvenance[]): InjectionSource {
+function toolSource(tool: Pick<ToolSlice, "source" | "sourcePath">, roster: readonly ExtensionProvenance[]): InjectionSource {
 	if (tool.source === "builtin")
 		return PI_SOURCE;
 	if (tool.source === UNREGISTERED_TOOL_SOURCE)

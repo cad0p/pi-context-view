@@ -13,6 +13,7 @@ The config file created with `/context config` will contain:
   "systemPromptColor": "mdHeading",
   "instructionFilesColor": "mdCodeBlock",
   "skillsColor": "customMessageLabel",
+  "codemodeToolsColor": "mdCode",
   "builtInToolsColor": "mdHeading",
   "customToolsColor": "accent",
   "mcpToolsColor": "mdLink",

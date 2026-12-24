@@ -66,6 +66,11 @@ Pi wraps independently replaceable sections in XML. Map `tools`, `rules`,
 Keep the unwrapped preamble separately. Show the built-in extensions' `codemode`
 and `mcp_servers` sections as Codemode and MCP Servers. Both count as part of Pi's default
 prompt when present, so only changes from their saved text produce a diff.
+In Usage, `src/codemode-tools.ts` splits the `codemode` section: Codemode Tools
+takes the tools it declares and the namespaces it names, grouped by source, and
+the Codemode part keeps the rest. A heading counts as a tool only when a known
+tool has its name. A namespace's undeclared tools count 0 tokens, because a
+script looks them up. Injections keeps the section whole.
 Read `project_context` instruction records and `skills` records as their existing
 aggregates. Overridden content that is not those generated records stays visible
 as a System Prompt part; never substitute stale loader content.

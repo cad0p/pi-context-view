@@ -88,6 +88,9 @@ export const INSTRUCTION_FILES_LABEL = "Instruction Files";
 /** Shared name of pi's skill records; Usage and Injections must present it identically. */
 export const SKILLS_LABEL = "Skills";
 
+/** Name of the tools pi's codemode section declares, the ones only scripts call. */
+export const CODEMODE_TOOLS_LABEL = "Codemode Tools";
+
 /** Shared name of pi's built-in tools; Usage and Injections must present it identically. */
 export const BUILT_IN_TOOLS_LABEL = "Built-in Tools";
 
@@ -155,6 +158,7 @@ export type InjectionKind =
 	| "context-file"
 	| "skills"
 	| "tool"
+	| "codemode-tools"
 	| "prompt-addition"
 	| "message"
 	| "payload-change";
@@ -285,6 +289,8 @@ export interface InjectionItem {
 	readonly sections?: readonly InjectionSection[];
 	/** True when a `--system-prompt` replacement suppressed this item; it reads 0 tokens. */
 	readonly dropped?: boolean;
+	/** True for a codemode tool the prompt only names the namespace of: a script looks it up, so it reads 0 tokens. */
+	readonly onDemand?: boolean;
 	/** True when an extension moved this part out of the region pi renders it into. */
 	readonly moved?: boolean;
 	/** Request-only change of this contribution; a deleted one reads 0 tokens. */
@@ -540,6 +546,8 @@ function itemRank(item: InjectionItem): number {
 			return 2;
 		case "skills":
 			return 3;
+		case "codemode-tools":
+			return 3.5;
 		case "tool":
 			return item.id === "tool:builtin" ? 4 : 5;
 		case "prompt-addition":

@@ -7,6 +7,7 @@ import { type ContextEvent, type ContextUsage, convertToLlm, estimateTokens } fr
 
 import {
 	BUILT_IN_TOOLS_LABEL,
+	CODEMODE_TOOLS_LABEL,
 	type ContextUsageSnapshot,
 	INSTRUCTION_FILES_LABEL,
 	type InjectionItem,
@@ -103,6 +104,7 @@ function classifyPromptCategories(snapshot: InjectionSnapshot): UsageCategory[] 
 	const builtInTools: UsageCategory[] = [];
 	const customTools: UsageCategory[] = [];
 	const mcpTools: UsageCategory[] = [];
+	const codemodeTools: UsageCategory[] = [];
 	const contextFiles: UsageCategory[] = [];
 	const skills: UsageCategory[] = [];
 	for (const group of snapshot.groups) {
@@ -119,6 +121,12 @@ function classifyPromptCategories(snapshot: InjectionSnapshot): UsageCategory[] 
 						mcpTools.push(leafFromItem(item));
 					else
 						customTools.push(leafFromItem(item));
+					break;
+				case "codemode-tools":
+					codemodeTools.push(...(item.children ?? []).map((source) => ({
+						id: `item:${source.id}`, label: source.label, tokens: source.tokens,
+						entries: (source.children ?? []).flatMap((tool) => leafFromItem(tool).entries ?? []),
+					})));
 					break;
 				case "context-file":
 					contextFiles.push(...breakdownFromItem(item));
@@ -139,6 +147,7 @@ function classifyPromptCategories(snapshot: InjectionSnapshot): UsageCategory[] 
 		aggregate("system-prompt", SYSTEM_PROMPT_LABEL, systemPrompt),
 		aggregate("context-files", INSTRUCTION_FILES_LABEL, contextFiles),
 		aggregate("skills", SKILLS_LABEL, skills),
+		aggregate("codemode-tools", CODEMODE_TOOLS_LABEL, codemodeTools),
 		aggregate("built-in-tools", BUILT_IN_TOOLS_LABEL, builtInTools),
 		aggregate("custom-tools", "Custom Tools", customTools),
 		aggregate("mcp-tools", "MCP Tools", mcpTools),
