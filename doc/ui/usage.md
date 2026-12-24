@@ -92,7 +92,8 @@ never dropped before optional hints. Hide the hint and the binding together
 when neither scale has a denominator.
 
 Favor a compact top-level composition. Tool Output exposes its per-tool
-breakdown for direct inspection; other aggregate breakdowns stay collapsed.
+breakdown and Codemode Tools its per-source one for direct inspection; other
+aggregate breakdowns stay collapsed.
 Free space and the auto-compaction reserve remain visible as capacity, not
 previewable content. On overflow, an Overflow row follows Free Space with the
 estimated tokens above the window. Its marker repeats the map's overflow tint,

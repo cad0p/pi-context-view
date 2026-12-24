@@ -55,6 +55,7 @@ test("writeConfigDefaults atomically creates every built-in default", (context) 
 		["systemPromptColor", "mdHeading"],
 		["instructionFilesColor", "mdCodeBlock"],
 		["skillsColor", "customMessageLabel"],
+		["codemodeToolsColor", "mdCode"],
 		["builtInToolsColor", "mdHeading"],
 		["customToolsColor", "accent"],
 		["mcpToolsColor", "mdLink"],

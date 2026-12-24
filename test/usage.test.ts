@@ -8,7 +8,7 @@ import {
 	DEFAULT_CATEGORY_COLORS,
 	FREE_SPACE_CATEGORY_ID,
 } from "../src/config.ts";
-import type { InjectionSnapshot, InjectionItem, UsageCategory } from "../src/model.ts";
+import { type InjectionSnapshot, type InjectionItem, PI_SOURCE, type UsageCategory } from "../src/model.ts";
 import { type ModelIdentity, resolveNextRequestModel } from "../src/model-identity.ts";
 import { collectPreviewEntries, computeUsage, toReportedUsage } from "../src/usage.ts";
 
@@ -208,7 +208,15 @@ test("computeUsage orders prompt categories the way pi assembles a request", () 
 });
 
 test("computeUsage produces exactly the top-level categories that carry a configurable color", () => {
-	const usage = computeUsage({ snapshot: snapshot(), messages: sessionMessages() });
+	// Codemode Tools come only from a codemode section split by source
+	const codemode = item("codemode-tools", "codemode-tools", 5, true, [item("codemode:pi", "codemode-tools", 5, true, [
+		item("codemode:pi:read", "codemode-tools", 5),
+	])]);
+	const base = snapshot();
+	const usage = computeUsage({
+		snapshot: { ...base, groups: [...base.groups, { source: PI_SOURCE, items: [codemode], totalTokens: 5 }] },
+		messages: sessionMessages(),
+	});
 
 	// Buffer and free space are view-local rows, so they are configurable without a computed category
 	const configuredIds = [...DEFAULT_CATEGORY_COLORS.keys()]

@@ -142,7 +142,7 @@ type UsageMapScale = "window" | "fit";
 /** View-local denominator selected for legend and preview-header percentages. */
 type PercentageScale = "window" | "content";
 
-/** A selectable category row; Tool Output children sit at depth 1 under their root. */
+/** A selectable category row; children of Codemode Tools and Tool Output sit at depth 1 under their root. */
 export interface CategoryLegendRow {
 	readonly type: "category";
 	readonly category: UsageCategory;
@@ -805,7 +805,7 @@ export class UsageView {
 	}
 
 	/**
-	 * All legend rows: top-level categories, Tool Output children, then the
+	 * All legend rows: top-level categories, the expanded ones' children, then the
 	 * non-selectable auto-compact buffer, free space, and overflow.
 	 */
 	private buildLegendRows(): LegendRow[] {
@@ -1694,12 +1694,15 @@ function skillBadge(theme: Theme, name: string): string {
 	return `${label} ${theme.fg("customMessageText", safeName)}`;
 }
 
-/** Show top-level categories plus Tool Output's direct per-tool breakdown. */
+/** Categories whose direct breakdown the legend shows: Codemode Tools by source, Tool Output by tool. */
+const EXPANDED_CATEGORY_IDS: ReadonlySet<string> = new Set(["codemode-tools", "tool-output"]);
+
+/** Show top-level categories plus the direct breakdown of the expanded ones. */
 export function buildCategoryLegendRows(categories: readonly UsageCategory[]): CategoryLegendRow[] {
 	const rows: CategoryLegendRow[] = [];
 	for (const category of categories) {
 		rows.push({ type: "category", category, depth: 0, rootId: category.id });
-		if (category.id !== "tool-output")
+		if (!EXPANDED_CATEGORY_IDS.has(category.id))
 			continue;
 		for (const child of category.children ?? []) {
 			rows.push({ type: "category", category: child, depth: 1, rootId: category.id });

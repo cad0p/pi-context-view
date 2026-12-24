@@ -10,6 +10,7 @@ import {
 	type DeletedSection,
 	type PromptChanges,
 	type PromptOptionsSlice,
+	type ScriptToolSlice,
 	SYSTEM_PROMPT_ITEM_ID,
 	type ToolSlice,
 	UNREGISTERED_TOOL_SOURCE,
@@ -50,12 +51,16 @@ export interface RequestSystemState {
 }
 
 /** Build a view-local pi-native fallback without starting a capture; the tools Pi hides are left out and counted. */
-export function buildNativeSnapshot(input: NativeSnapshotInput): InjectionSnapshot {
+export function buildNativeSnapshot(
+	input: NativeSnapshotInput,
+	view: Pick<PromptOptionsSlice, "scriptTools"> = {},
+): InjectionSnapshot {
 	const options = copyPromptOptions(input.options);
 	const tools = splitHiddenTools(captureActiveTools(input.allTools, input.activeToolNames, input.options),
 		input.options.hiddenTools);
 	const prompt = input.forcedPrompt ?? input.systemPrompt;
-	const items = analyzeSystemPrompt(prompt, options, tools.declared, { sources: input.promptSources });
+	const items = analyzeSystemPrompt(prompt, { ...options, scriptTools: view.scriptTools }, tools.declared,
+		{ sources: input.promptSources });
 
 	return { ...buildSnapshot(markForcedPrompt(items, input.forcedPrompt)), hiddenTools: tools.hiddenNames };
 }
@@ -72,7 +77,7 @@ export function buildUsageSnapshot(input: UsageSnapshotInput): InjectionSnapshot
 	const base = getCurrentSystemMessage(input.messages);
 	// Undefined means a branch with no recorded system message yet, not an explicitly empty state
 	if (base === undefined)
-		return buildNativeSnapshot(input);
+		return buildNativeSnapshot(input, { scriptTools: scriptToolSlices(input.allTools, []) });
 
 	const request = applySystemChanges(base, input.systemChanges ?? []);
 	const declarations = splitHiddenTools(request.declarations, input.options.hiddenTools);
@@ -82,6 +87,7 @@ export function buildUsageSnapshot(input: UsageSnapshotInput): InjectionSnapshot
 		...options,
 		// Current loader overrides are not evidence of what this branch recorded
 		customPrompt: undefined, sections: undefined,
+		scriptTools: scriptToolSlices(input.allTools, request.declarations),
 		// The replayed layout locates inline or unwrapped request sections; Usage marks no section changes
 	}, tools, { sources: input.promptSources }, forced === undefined ? { replayed: request.prompt.replayed } : {});
 
@@ -108,6 +114,19 @@ export function splitHiddenTools<T extends { readonly name: string }>(
 	}
 
 	return { declared, hiddenNames };
+}
+
+/**
+ * Every tool the codemode section may declare: the registered ones, with their
+ * extension, then recorded ones no longer registered, which stay unattributed.
+ */
+function scriptToolSlices(allTools: readonly ToolInfo[], recorded: readonly Tool[]): ScriptToolSlice[] {
+	const registered = new Set(allTools.map((tool) => tool.name));
+
+	return [
+		...captureActiveTools(allTools, [...registered], {}),
+		...replayedToolSlices({}, recorded.filter((tool) => !registered.has(tool.name)), allTools),
+	];
 }
 
 /** Items with the System Prompt marked `forced` when the request carried a forced prompt. */

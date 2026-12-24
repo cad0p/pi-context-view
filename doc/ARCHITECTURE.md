@@ -182,6 +182,7 @@ flowchart TD
 | `src/replay.ts`              | Replay recorded system state and changes; Usage prompt/tools and the live fallback.                           |
 | `src/message-preview.ts`     | Content-only message previews, redacting session images and omitting opaque signatures.                       |
 | `src/measure.ts`             | Split and estimate prompt/tool contributions without pi API access.                                           |
+| `src/codemode-tools.ts`      | Split the `codemode` section into its tools and namespaces by source, without pi API or UI access.            |
 | `src/prompt-blocks.ts`       | Locate XML sections and moved tool surfaces, excluding nested/fenced examples.                                |
 | `src/transcript.ts`          | Render system messages; replay itself uses Pi's `getCurrentSystemMessage()`.                                  |
 | `src/prompt-additions.ts`    | Collect extension sources; identify prompt additions and make source-attribution guesses.                     |

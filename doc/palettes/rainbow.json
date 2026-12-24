@@ -2,6 +2,7 @@
   "systemPromptColor": "#8000ff",
   "instructionFilesColor": "#5542fd",
   "skillsColor": "#2b7ff6",
+  "codemodeToolsColor": "#16a0f1",
   "builtInToolsColor": "#00b4ec",
   "customToolsColor": "#2adddd",
   "mcpToolsColor": "#55f6ca",

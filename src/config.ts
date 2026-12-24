@@ -66,6 +66,7 @@ const CATEGORY_COLOR_SPECS = {
 	"system-prompt": { key: "systemPromptColor", color: "mdHeading" },
 	"context-files": { key: "instructionFilesColor", color: "mdCodeBlock" },
 	"skills": { key: "skillsColor", color: "customMessageLabel" },
+	"codemode-tools": { key: "codemodeToolsColor", color: "mdCode" },
 	"built-in-tools": { key: "builtInToolsColor", color: "mdHeading" },
 	"custom-tools": { key: "customToolsColor", color: "accent" },
 	"mcp-tools": { key: "mcpToolsColor", color: "mdLink" },
