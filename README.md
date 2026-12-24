@@ -1,5 +1,7 @@
 # pi-context-view
 
+> **This is a fork** of [dimk90/pi-context-view](https://github.com/dimk90/pi-context-view), published as [`@cad0p/pi-context-view`](https://www.npmjs.com/package/@cad0p/pi-context-view). It adds one thing: in codemode's `only` mode, Usage shows every tool of the prompt's codemode section, grouped by the extension it comes from. Install with `pi install npm:@cad0p/pi-context-view` in place of `npm:pi-context-view`. Once this lands upstream, switch back.
+
 <p align="center">
   <img width="492" src="https://media.githubusercontent.com/media/dimk90/pi-context-view/a553932768bba22995a70a6c2f9fa4f4f50d8dee/doc/images/pi-context-view.png">
   <br>

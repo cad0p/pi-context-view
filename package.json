@@ -1,5 +1,5 @@
 {
-	"name": "pi-context-view",
+	"name": "@cad0p/pi-context-view",
 	"version": "0.10.0",
 	"description": "Pi extension to visualize context usage and inspect the hidden parts: base prompt, tools defs, and extension injections",
 	"type": "module",
@@ -7,11 +7,11 @@
 	"author": "Dmitry Makarov",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/dimk90/pi-context-view.git"
+		"url": "git+https://github.com/cad0p/pi-context-view.git"
 	},
-	"homepage": "https://github.com/dimk90/pi-context-view#readme",
+	"homepage": "https://github.com/cad0p/pi-context-view#readme",
 	"bugs": {
-		"url": "https://github.com/dimk90/pi-context-view/issues"
+		"url": "https://github.com/cad0p/pi-context-view/issues"
 	},
 	"keywords": [
 		"pi",
@@ -22,6 +22,10 @@
 		"tokens",
 		"tui"
 	],
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org"
+	},
 	"engines": {
 		"node": ">=22.19.0"
 	},
